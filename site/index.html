@@ -147,7 +147,9 @@ ol.transcript .p::before { content: "⚠ "; }
 .findings .rule { font-weight: 600; color: var(--ink); }
 .findings .tag { font: 12px/1.4 var(--mono); color: var(--muted); margin-inline-start: 8px; white-space: nowrap; }
 .findings .fix { color: var(--muted); display: block; margin-top: 2px; }
-details.rules-ok summary { cursor: pointer; font-weight: 600; color: var(--ink); padding: 6px 0; }
+details.rules-ok summary, details.wcag summary { cursor: pointer; font-weight: 600; color: var(--ink); padding: 6px 0; }
+details.wcag { margin: 0 0 12px; }
+details.wcag summary .muted { font-weight: 400; }
 .rule-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 10px; font-size: 14px; margin: 6px 0 0; padding: 0; list-style: none; }
 .rule-grid li::before { content: "✓ "; color: var(--good); }
 pre.plain { white-space: pre-wrap; word-break: break-word; background: var(--sunk); border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 14px; margin: 0; max-height: 600px; overflow: auto; font-size: 13px; }
@@ -221,9 +223,7 @@ footer p { margin: 0; }
 <a class="skip" href="#main">Skip to the demo</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <!-- Machado, Oliveira and Fernandes (2009): full dichromacy, applied in linear RGB -->
-  <filter id="protanopia" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0"/></filter>
   <filter id="deuteranopia" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0"/></filter>
-  <filter id="tritanopia" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="1.255528 -0.076749 -0.178779 0 0  -0.078411 0.930809 0.147602 0 0  0.004733 0.691367 0.303900 0 0  0 0 0 1 0"/></filter>
 </svg>
 <header class="top">
   <div class="wrap">
@@ -269,9 +269,7 @@ footer p { margin: 0; }
         <option value="none">Most people see it</option>
         <option value="phone">On a small phone (320 px)</option>
         <option value="zoom">Zoomed to 200%</option>
-        <option value="protanopia">Protanopia (no red cones)</option>
-        <option value="deuteranopia">Deuteranopia (no green cones)</option>
-        <option value="tritanopia">Tritanopia (no blue cones)</option>
+        <option value="deuteranopia">Colour blind (deuteranopia)</option>
         <option value="grey">In grey scale</option>
         <option value="blur">With low vision (blurred)</option>
       </select>
@@ -285,7 +283,7 @@ footer p { margin: 0; }
       <button type="button" class="btn" id="check-html">Check it</button>
       <label class="btn secondary" for="html-file">Open a file</label>
       <input type="file" id="html-file" accept=".html,.htm,text/html" class="sr-only">
-      <button type="button" class="btn secondary" id="load-sample">Use a sample</button>
+      <button type="button" class="btn secondary" id="load-sample">Try it with the typical email</button>
     </div>
   </div>
 
@@ -307,7 +305,6 @@ footer p { margin: 0; }
         <button role="tab" id="t-listen" aria-controls="p-listen" aria-selected="true">Screen reader</button>
         <button role="tab" id="t-find" aria-controls="p-find" aria-selected="false" tabindex="-1">Findings</button>
         <button role="tab" id="t-text" aria-controls="p-text" aria-selected="false" tabindex="-1">Plain text</button>
-        <button role="tab" id="t-wcag" aria-controls="p-wcag" aria-selected="false" tabindex="-1">WCAG</button>
       </div>
       <div role="tabpanel" id="p-listen" aria-labelledby="t-listen">
         <div class="player">
@@ -332,7 +329,6 @@ footer p { margin: 0; }
         <p class="muted" style="margin-top:0">The plain-text part, for people who read email as text. Readable checks it has every link, heading and table cell.</p>
         <pre class="plain" id="plain"></pre>
       </div>
-      <div role="tabpanel" id="p-wcag" aria-labelledby="t-wcag" hidden></div>
     </div>
   </div>
 </section>

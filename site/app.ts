@@ -81,9 +81,11 @@ function writeHash() {
 // Tabs that work from the keyboard (arrow keys, Home, End)
 
 function tablist(list: HTMLElement, onSelect: (tab: HTMLElement) => void) {
-  const tabs = () => [...list.querySelectorAll<HTMLElement>("[role=tab]")];
+  const every = () => [...list.querySelectorAll<HTMLElement>("[role=tab]")];
+  // The arrow keys skip a hidden tab, but selecting one deselects every other, hidden or not.
+  const tabs = () => every().filter((t) => !t.hidden);
   const select = (tab: HTMLElement, focus = false) => {
-    for (const t of tabs()) {
+    for (const t of every()) {
       const on = t === tab;
       t.setAttribute("aria-selected", String(on));
       t.tabIndex = on ? 0 : -1;
@@ -158,15 +160,14 @@ const SIMS: Record<string, { filter?: string; note: string }> = {
   none: { note: "" },
   phone: { note: "320 px wide, the narrowest phone WCAG's reflow criterion (1.4.10) asks a layout to work at without scrolling sideways." },
   zoom: { note: "Zoomed to 200%, as someone with low vision sets their mail app. WCAG 1.4.4 asks that nothing is lost." },
-  protanopia: { filter: "url(#protanopia)", note: "About 1 in 100 men see no red. Can you still tell the links and the button from the text?" },
-  deuteranopia: { filter: "url(#deuteranopia)", note: "The most common deficiency: about 1 in 20 men see green weakly or not at all. Progress shown only in green disappears." },
-  tritanopia: { filter: "url(#tritanopia)", note: "Rare: no blue cones. Blue and yellow, and green and grey, look alike." },
+  deuteranopia: { filter: "url(#deuteranopia)", note: "The most common colour blindness: about 1 in 20 men see green weakly or not at all. Can you still tell the links and the button from the text?" },
   grey: { filter: "grayscale(1)", note: "No colour at all: what's left is contrast and words. Nothing should depend on colour alone (WCAG 1.4.1)." },
   blur: { filter: "blur(1.6px)", note: "Low vision, roughly. Faint grey small print disappears first; big, high-contrast text survives." },
 };
 
 function applySim() {
-  const s = SIMS[state.sim] ?? SIMS.none!;
+  if (!SIMS[state.sim]) state.sim = "none"; // an old link's #see= that's gone
+  const s = SIMS[state.sim]!;
   frame.style.filter = s.filter ?? "";
   box.classList.toggle("phone", state.sim === "phone");
   box.classList.toggle("zoom", state.sim === "zoom");
@@ -187,6 +188,10 @@ function load() {
   const t = current();
   const yours = state.slug === "yours";
   $("#yours").hidden = !yours;
+  // Pasted HTML has no plain-text part to show.
+  const textTab = $("#t-text");
+  textTab.hidden = yours;
+  if (yours && textTab.getAttribute("aria-selected") === "true") selectPanel($("#t-listen"));
   $(".seg").parentElement!.hidden = yours;
   localeSel.parentElement!.hidden = yours || state.version === "before";
   for (const b of seg) b.setAttribute("aria-pressed", String(b.dataset.v === state.version));
@@ -247,19 +252,16 @@ frame.addEventListener("load", () => {
   lines = readAloud(doc);
   if (state.slug === "yours") {
     domFindings = state.yours ? auditDom(doc, state.yours) : [];
-    $("#plain").textContent = state.yours ? textOf(doc) : "";
+    $("#plain").textContent = "";
   }
   renderTranscript();
   renderFindings();
-  renderWcag();
   renderVerdict();
   const hasLang = !!doc.documentElement.getAttribute("lang") || !!doc.querySelector("[lang]");
   const note = $("#lang-note");
   note.hidden = hasLang || !state.yours && state.slug === "yours";
   note.textContent = "This email doesn't say its language, so the screen reader reads it with its default voice, whatever language it's in. Readable's emails each say theirs.";
 });
-
-const textOf = (doc: Document) => (doc.body.innerText || "").replace(/\n{3,}/g, "\n\n").trim();
 
 // ---------------------------------------------------------------------------------------------------------------
 // The screen reader
@@ -355,6 +357,7 @@ function renderFindings() {
     const own = t.rules.filter((r) => OWN.has(r.rule));
     const rest = t.rules.filter((r) => !OWN.has(r.rule));
     p.innerHTML = `<p style="margin-top:0"><b>All ${t.ruleCount} required rules pass in ${t.locales.length} languages.</b> The template requires each one, so this email can't be sent if any of them fails.</p>
+      ${wcagHtml()}
       <details class="rules-ok" open><summary>Readable's ${own.length} rules</summary><ul class="rule-grid">${own.map((r) => `<li>${esc(OWN.get(r.rule)!.title)}</li>`).join("")}</ul></details>
       <details class="rules-ok"><summary>Lint's and the template's ${rest.length}</summary><ul class="rule-grid">${rest.map((r) => `<li>${esc(r.rule)}</li>`).join("")}</ul></details>
       <p style="margin-bottom:0"><a href="/reports/${t.slug}.pdf">Download the conformance report (PDF)</a></p>`;
@@ -366,7 +369,7 @@ function renderFindings() {
     return;
   }
   if (!f.length) {
-    p.innerHTML = `<p style="margin:0"><b>No problems found by the automated checks.</b> Listen to it anyway: words, images and order still need a person.</p>`;
+    p.innerHTML = `<p style="margin:0"><b>No problems found by the automated checks.</b> Listen to it anyway: words, images and order still need a person.</p>${wcagHtml()}`;
     return;
   }
   const order = (x: { severity: string }) => (x.severity === "warning" ? 0 : 1);
@@ -379,6 +382,7 @@ function renderFindings() {
       return `<li class="${x.severity === "info" ? "info" : ""}"><span class="rule">${esc(titleOf(x.rule))}</span><span class="tag">${sourceOf(x.rule)}</span>${sc.length ? `<span class="tag">WCAG ${sc.join(", ")}</span>` : ""}<span class="tag">${x.severity === "info" ? "note" : "problem"}</span><br>${esc(x.message.replace(/ \(required by.*\)$/, ""))}${x.fix ? `<span class="fix">Fix: ${esc(x.fix)}</span>` : OWN.get(x.rule) ? `<span class="fix">Fix: ${esc(OWN.get(x.rule)!.fix)}</span>` : ""}${x.el ? `<br><button type="button" class="locate" data-f="${i}">Show me</button>` : ""}</li>`;
     })
     .join("")}</ul>`;
+  p.querySelector("p")!.insertAdjacentHTML("afterend", wcagHtml());
 }
 $("#p-find").addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>("button.locate");
@@ -391,25 +395,23 @@ $("#p-find").addEventListener("click", (e) => {
   }
 });
 
-function renderWcag() {
-  const p = $("#p-wcag");
+/** The WCAG 2.2 criteria this email meets, folded under one line in Findings. */
+function wcagHtml(): string {
   const t = current();
   let rows: { c: Criterion; status: "pass" | "review" | "fail" }[];
   if (state.slug !== "yours" && state.version === "after" && t) rows = t.criteria.map((c) => ({ c, status: c.status }));
   else {
     const found = new Set(findingsNow().map((f) => f.rule));
     rows = data.criteria.map((c) => ({ c, status: c.rules.some((r) => found.has(r)) ? "fail" : c.review || !c.rules.length ? "review" : "pass" }));
-    if (state.slug === "yours" && !state.yours) {
-      p.innerHTML = `<p class="muted" style="margin:0">Paste an email first.</p>`;
-      return;
-    }
   }
   const label = { pass: "Passes", review: "Person checks", fail: "Fails" };
   const fails = rows.filter((r) => r.status === "fail").length;
-  p.innerHTML = `<p style="margin-top:0">${fails ? `<b>${fails} of ${rows.length} WCAG 2.2 criteria fail.</b>` : `<b>No WCAG 2.2 criterion fails.</b>`} Level A and AA, the ones that apply to an email.</p>
+  const review = rows.filter((r) => r.status === "review").length;
+  return `<details class="wcag"><summary>${fails ? `${fails} of ${rows.length} WCAG 2.2 criteria fail` : `No WCAG 2.2 criterion fails`}<span class="muted">, ${review} for a person to confirm</span></summary>
+  <p class="muted" style="margin:4px 0 8px">Level A and AA, the ones that apply to an email.</p>
   <table class="crit"><thead><tr><th scope="col">Criterion</th><th scope="col">Result</th></tr></thead><tbody>${rows
     .map(({ c, status }) => `<tr><td><b>${c.id}</b> ${esc(c.name)} <span class="muted">(${c.level})</span>${status !== "pass" && c.review ? `<br><span class="muted" style="font-size:13.5px">${esc(c.review)}</span>` : ""}</td><td><span class="st ${status}">${label[status]}</span></td></tr>`)
-    .join("")}</tbody></table>`;
+    .join("")}</tbody></table></details>`;
 }
 
 function renderVerdict() {
