@@ -20,6 +20,7 @@ const TYPES: Record<string, string> = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".pdf": "application/pdf",
+  ".mp4": "video/mp4",
 };
 
 // The headers vercel.json gives each path, given here too: the CSP is tried locally before it's deployed.
