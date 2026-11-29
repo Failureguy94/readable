@@ -4,9 +4,9 @@
 
 **Live: [readable-email.vercel.app](https://readable-email.vercel.app).** Pick an email and press **Listen** to hear it the way a screen reader reads it, with each element highlighted as it's read. Switch between the typical version and Readable's, see it as someone with a colour vision deficiency, low vision or a 320 px phone would, or **paste your own email's HTML** and check it.
 
-[![Watch the demo, 1 minute 24 seconds, with sound: the site reading the typical order confirmation aloud, with the emoji heading highlighted](docs/video.png)](https://readable-email.vercel.app/demo.mp4)
+[![The demo: the site reads the typical order confirmation aloud, highlighting each part, then Readable's version; then the colour blindness and phone views, the findings, and a check of your own HTML](docs/demo.gif)](https://readable-email.vercel.app/demo.mp4)
 
-*The demo, with sound. A screen reader reads the typical order email, then Readable's version of it. Then: the colour blindness and 320 px phone views, the findings with their WCAG criteria, and a check of an email's own HTML. The voice is espeak-ng reading what the site's screen reader says, at Fast speed, as many screen reader users listen. ([The video file](site/public/demo.mp4))*
+*The demo plays here without sound: **[click it to watch with sound](https://readable-email.vercel.app/demo.mp4)**. A screen reader reads the typical order email, then Readable's version of it. Then: the colour blindness and 320 px phone views, the findings with their WCAG criteria, and a check of an email's own HTML. The voice is espeak-ng reading what the site's screen reader says, at Fast speed, as many screen reader users listen. ([The video file](site/public/demo.mp4))*
 
 Since 28 June 2025, the European Accessibility Act requires online shops in the EU to make their services accessible, and the emails customers get are part of them. Most order confirmations, shipping updates and password resets still fail: grey small print, "click here", a sign-in code read aloud as "four hundred eighty-two thousand…", a banner image saying "THANK YOU!" with the alt text `banner_final_v2.png`. Nobody notices, because nobody on the team hears them the way a screen reader user does.
 
